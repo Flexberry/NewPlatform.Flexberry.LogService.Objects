@@ -10,7 +10,8 @@
 
 namespace IIS.Caseberry.Logging
 {
-    using Unity;
+    using System;
+
     using ICSSoft.Services;
     using ICSSoft.STORMNET;
     using IIS.Caseberry.Logging.Objects;
@@ -30,9 +31,14 @@ namespace IIS.Caseberry.Logging
         private ILogManager logManager;
 
         /// <summary>
-        /// Flag indicates that LogManager is empty (Unity config for <see cref="ILogManager"/> is absent).
+        /// Initializes a new instance of the <see cref="LogChanging"/> class.
         /// </summary>
-        private bool logManagerIsEmpty = false;
+        /// <param name="logManager">Setting of mechanism of getting log manager.</param>
+        public LogChanging(ILogManager logManager)
+        {
+            string errorMessage = "Add resolving of interface ILogManager to dependency injection system.";
+            this.logManager = logManager ?? throw new ArgumentNullException(nameof(logManager), errorMessage);
+        }
 
         /// <summary>
         /// Получение инстации лог менеджера.
@@ -41,23 +47,7 @@ namespace IIS.Caseberry.Logging
         {
             get
             {
-                if (logManager != null || logManagerIsEmpty)
-                {
-                    return logManager;
-                }
-
-                IUnityContainer container = UnityFactory.GetContainer();
-                if (container.IsRegistered<ILogManager>())
-                {
-                    logManager = container.Resolve<ILogManager>();
-
-                    return logManager;
-                }
-                else
-                {
-                    logManagerIsEmpty = true;
-                    return null;
-                }
+                return logManager;
             }
         }
         // *** End programmer edit section *** (LogChanging CustomMembers)
